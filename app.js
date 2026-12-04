@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MACHINES, bindMachineHelpers } from './machines.js';
+import { setupFace } from './face.js';
+import { setupBmi } from './bmi.js';
 
 bindMachineHelpers(THREE);
 const QS = new URLSearchParams(location.search);
@@ -314,6 +316,16 @@ addEventListener('resize', resize); resize();
 controls.target.copy(target0); camera.position.copy(target0).add(M.views[M.startView]);
 controls.autoRotate = true; controls.autoRotateSpeed = 0.55;
 applyLayers();
+const face = setupFace({ THREE, meshes, rig, skeleton, goFace: () => {
+  if (RECORD) return;
+  rig.updateMatrixWorld(true);
+  const head = J.ROOT.bone.localToWorld(V(0, 1.53 - rest('ROOT').y, 0.12 - rest('ROOT').z));
+  const fwd = V(0, 0, 1).applyQuaternion(J.ROOT.bone.getWorldQuaternion(new THREE.Quaternion()));
+  controls.autoRotate = false; document.getElementById('orbit').classList.remove('on');
+  controls.target.copy(head);
+  tween = { from: camera.position.clone(), to: head.clone().add(fwd.multiplyScalar(0.75)).add(V(-0.12, 0.04, 0)), t: 0 };
+} });
+setupBmi();
 document.getElementById('loading').remove();
 
 const phaseTxt = document.getElementById('phaseTxt'), actEl = document.getElementById('act');

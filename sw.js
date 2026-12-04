@@ -1,11 +1,13 @@
 // מכונות כושר 3D – service worker (עובד גם בלי אינטרנט)
 // כשמעדכנים קבצים: להעלות את מספר הגרסה כדי שהטלפונים יקבלו את העדכון
-const CACHE = 'gym3d-1';
+const CACHE = 'gym3d-2';
 const FILES = [
   './',
   'index.html',
   'app.js',
   'machines.js',
+  'face.js',
+  'bmi.js',
   'body.bin.gz',
   'manifest.webmanifest',
   'icons/icon-192.png',

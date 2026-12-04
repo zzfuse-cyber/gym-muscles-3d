@@ -55,6 +55,39 @@
   #machines{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
   .mch{font-size:13.5px;color:var(--txt);text-decoration:none;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
   .mch.on{background:rgba(255,59,47,.2);border-color:rgba(255,59,47,.6)}
+
+  .tools{margin-bottom:12px}
+  .tools button{background:rgba(255,59,47,.16);border-color:rgba(255,59,47,.5)}
+  .modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(0,0,0,.62);padding:10px}
+  .modal.open{display:grid}
+  .modal .card{width:min(430px,100%);max-height:96vh;overflow:auto;background:#15181d;border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px}
+  .modal h2{margin:0 0 4px;font-size:20px}
+  .mut{color:#b7bec7;font-size:13.5px;margin:4px 0 10px;line-height:1.5}
+  .priv{font-size:12px;color:#8b949e;margin:10px 0 0}
+  .guideHost{position:relative;width:min(300px,100%);aspect-ratio:3/4;margin:0 auto;border-radius:14px;overflow:hidden;background:#000;touch-action:none}
+  .guideHost video,.guideHost canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .guideHost video{transform:scaleX(-1)}
+  .guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .guide ellipse{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:7 6;opacity:.9}
+  .guide line{stroke:#ffb321;stroke-width:2.5}
+  .guide text{fill:#ffb321;font-size:15px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px}
+  .row2{margin-top:12px;justify-content:center}
+  button.primary{background:#ff3b2f;border-color:#ff3b2f;font-weight:600}
+  .sl{display:flex;align-items:center;gap:10px;font-size:13.5px;margin-top:10px}.sl input{flex:1}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px}
+  .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .fields label{font-size:13px;color:#b7bec7;display:flex;flex-direction:column;gap:4px}
+  .fields input{font:inherit;font-size:16px;color:var(--txt);background:#0d0f12;border:1px solid var(--line);border-radius:9px;padding:8px;width:100%}
+  #bmiOut{margin-top:12px;min-height:60px}
+  .bmiVal{font-size:52px;font-weight:800;line-height:1;text-align:center}
+  .bmiCat{text-align:center;font-size:18px;font-weight:600;margin:4px 0 10px}
+  .bmiBar{position:relative;height:12px;border-radius:6px;overflow:hidden;background:#222}
+  .bmiBar i{position:absolute;top:0;bottom:0}
+  .bmiBar b{position:absolute;top:-3px;width:4px;height:18px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}
+  .bmiTicks{position:relative;height:16px;font-size:11px;color:#8b949e}.bmiTicks span{position:absolute;transform:translateX(50%)}
+  .bmiText{font-size:14.5px;line-height:1.6;margin:10px 0}
+  .bmiNote{font-size:12.5px;color:#9aa3ad;line-height:1.5;margin:6px 0}
+  .bmiHint{color:#8b949e;font-size:13.5px;text-align:center}
   #toggle{display:none;position:fixed;top:12px;right:12px;z-index:3}
   #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:5;font-size:18px}
   #loading .bar{width:240px;height:6px;border-radius:4px;background:#222;margin-top:12px;overflow:hidden}
@@ -93,6 +126,7 @@
 <button id="toggle">☰ מידע</button>
 <aside id="panel">
   <nav id="machines"></nav>
+  <div class="btns tools"><button id="faceBtn">הפנים שלי על הדמות</button><button id="faceOff" style="display:none">הסר את הפנים</button><button id="bmiBtn">מחשבון BMI</button></div>
   <h1 id="mTitle"></h1>
   <div class="en" id="mEn"></div>
   <div class="row"><div class="k">שריר המטרה</div><div id="mTarget"></div></div>
@@ -129,6 +163,52 @@
   <div class="row"><div class="k">ביצוע נכון</div><ul id="mTips"></ul></div>
   <div class="credit">Anatomy: <a href="https://lifesciencedb.jp/bp3d/" target="_blank">BodyParts3D</a>, © The Database Center for Life Science, licensed under CC BY-SA 2.1 JP. Mesh simplified &amp; rigged.</div>
 </aside>
+
+
+<div class="modal" id="faceModal" role="dialog" aria-label="הפנים שלי">
+  <div class="card">
+    <div id="faceStepCam">
+      <h2>הפנים שלי על הדמות</h2>
+      <p class="mut">מסתכלים ישר למצלמה, מכניסים את הפנים לאליפסה, העיניים על הקו העליון והפה על הקו התחתון.</p>
+      <div class="guideHost"><video id="faceVideo" playsinline muted></video></div>
+      <p id="faceCamErr" class="mut" style="display:none">לא הצלחתי לפתוח את המצלמה כאן. אפשר לצלם או לבחור תמונה בכפתור למטה.</p>
+      <div class="btns row2">
+        <button id="faceSnap" class="primary">צלם</button>
+        <button id="facePick">צילום / תמונה מהגלריה</button>
+        <button id="faceCancel">ביטול</button>
+      </div>
+      <input type="file" id="faceFile" accept="image/*" capture="user" hidden>
+    </div>
+    <div id="faceStepAdj" style="display:none">
+      <h2>מיישרים את התמונה</h2>
+      <p class="mut">גוררים את התמונה עם האצבע עד שהעיניים והפה על הקווים. הדמות מתעדכנת בזמן אמת.</p>
+      <div class="guideHost"><canvas id="facePrev" width="600" height="800"></canvas></div>
+      <label class="sl">הגדלה <input type="range" id="faceZoom" min="0.6" max="2.5" step="0.01" value="1"></label>
+      <label class="sl">סיבוב <input type="range" id="faceRot" min="-25" max="25" step="0.5" value="0"></label>
+      <label class="chk"><input type="checkbox" id="faceRemember"> לזכור את התמונה במכשיר הזה</label>
+      <div class="btns row2">
+        <button id="faceDone" class="primary">סיום</button>
+        <button id="faceRetake">צלם שוב</button>
+        <button id="faceCancel2">סגור</button>
+      </div>
+    </div>
+    <p class="priv">התמונה נשארת רק במכשיר הזה. היא לא נשלחת ולא נשמרת בשום שרת.</p>
+  </div>
+</div>
+<div class="modal" id="bmiModal" role="dialog" aria-label="מחשבון BMI">
+  <div class="card">
+    <h2>מחשבון BMI</h2>
+    <p class="mut">מדד מסת הגוף: יחס בין משקל לגובה.</p>
+    <div class="fields">
+      <label>גובה (ס"מ)<input id="bmiH" type="number" inputmode="decimal" min="100" max="230" placeholder="170"></label>
+      <label>משקל (ק"ג)<input id="bmiW" type="number" inputmode="decimal" min="20" max="250" placeholder="65"></label>
+      <label>גיל<input id="bmiAge" type="number" inputmode="numeric" min="2" max="120" placeholder="16"></label>
+    </div>
+    <div id="bmiOut"></div>
+    <p class="priv">הנתונים לא נשמרים ולא נשלחים לשום מקום.</p>
+    <div class="btns row2"><button id="bmiClose" class="primary">סגור</button></div>
+  </div>
+</div>
 
 <div id="rec">
   <div class="title" id="rTitle"><h2></h2><p>על איזה שריר המכונה עובדת?</p></div>
